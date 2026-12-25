@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import { settingsService } from "./settings.service";
 import { successResponse, errorResponse } from "../../utils/response";
 import { validateExternalHttpUrl } from "../../utils/urlValidator";
+import { getErrorCode, getErrorMessage } from "../../utils/errorMessage";
 import axios from "axios";
 
 export class SettingsController {
@@ -9,8 +10,8 @@ export class SettingsController {
         try {
             const data = await settingsService.getEntryCode();
             successResponse(res, { entryCode: data || "1234" });
-        } catch (error: any) {
-            if (error.code === "42P01") {
+        } catch (error: unknown) {
+            if (getErrorCode(error) === "42P01") {
                 successResponse(
                     res,
                     { entryCode: "1234" },
@@ -18,7 +19,10 @@ export class SettingsController {
                 );
                 return;
             }
-            errorResponse(res, error.message || "Failed to get entry code");
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to get entry code"),
+            );
         }
     }
 
@@ -35,8 +39,11 @@ export class SettingsController {
                 { entryCode: updated },
                 "Entry code updated successfully",
             );
-        } catch (error: any) {
-            errorResponse(res, error.message || "Failed to update entry code");
+        } catch (error: unknown) {
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to update entry code"),
+            );
         }
     }
 
@@ -48,8 +55,11 @@ export class SettingsController {
                 { updatedCount: count },
                 `Successfully reset entry codes for ${count} users.`,
             );
-        } catch (error: any) {
-            errorResponse(res, error.message || "Failed to reset user entry codes");
+        } catch (error: unknown) {
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to reset user entry codes"),
+            );
         }
     }
 
@@ -57,8 +67,8 @@ export class SettingsController {
         try {
             const data = await settingsService.getUserAppUrl();
             successResponse(res, { url: data });
-        } catch (error: any) {
-            if (error.code === "42P01") {
+        } catch (error: unknown) {
+            if (getErrorCode(error) === "42P01") {
                 successResponse(
                     res,
                     { url: "http://localhost:8080" },
@@ -66,7 +76,10 @@ export class SettingsController {
                 );
                 return;
             }
-            errorResponse(res, error.message || "Failed to get user app url");
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to get user app url"),
+            );
         }
     }
 
@@ -83,10 +96,10 @@ export class SettingsController {
                 { url: updated },
                 "User app url updated successfully",
             );
-        } catch (error: any) {
+        } catch (error: unknown) {
             errorResponse(
                 res,
-                error.message || "Failed to update user app url",
+                getErrorMessage(error, "Failed to update user app url"),
             );
         }
     }
@@ -95,8 +108,8 @@ export class SettingsController {
         try {
             const data = await settingsService.getGoogleDriveFolderUrl();
             successResponse(res, { url: data || "" });
-        } catch (error: any) {
-            if (error.code === "42P01") {
+        } catch (error: unknown) {
+            if (getErrorCode(error) === "42P01") {
                 successResponse(
                     res,
                     { url: "" },
@@ -106,7 +119,7 @@ export class SettingsController {
             }
             errorResponse(
                 res,
-                error.message || "Failed to get google drive folder url",
+                getErrorMessage(error, "Failed to get google drive folder url"),
             );
         }
     }
@@ -125,10 +138,13 @@ export class SettingsController {
                 { url: updated },
                 "Google Drive folder url updated successfully",
             );
-        } catch (error: any) {
+        } catch (error: unknown) {
             errorResponse(
                 res,
-                error.message || "Failed to update google drive folder url",
+                getErrorMessage(
+                    error,
+                    "Failed to update google drive folder url",
+                ),
             );
         }
     }
@@ -137,14 +153,14 @@ export class SettingsController {
         try {
             const data = await settingsService.getThumbnailDriveUrl();
             successResponse(res, { url: data || "" });
-        } catch (error: any) {
-            if (error.code === "42P01") {
+        } catch (error: unknown) {
+            if (getErrorCode(error) === "42P01") {
                 successResponse(res, { url: "" });
                 return;
             }
             errorResponse(
                 res,
-                error.message || "Failed to get thumbnail drive url",
+                getErrorMessage(error, "Failed to get thumbnail drive url"),
             );
         }
     }
@@ -162,10 +178,10 @@ export class SettingsController {
                 { url: updated },
                 "Thumbnail drive url updated successfully",
             );
-        } catch (error: any) {
+        } catch (error: unknown) {
             errorResponse(
                 res,
-                error.message || "Failed to update thumbnail drive url",
+                getErrorMessage(error, "Failed to update thumbnail drive url"),
             );
         }
     }
@@ -174,8 +190,11 @@ export class SettingsController {
         try {
             const data = await settingsService.getExamDriveUrl();
             successResponse(res, { url: data || "" });
-        } catch (error: any) {
-            errorResponse(res, error.message || "Failed to get exam drive url");
+        } catch (error: unknown) {
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to get exam drive url"),
+            );
         }
     }
 
@@ -192,10 +211,10 @@ export class SettingsController {
                 { url: updated },
                 "Exam drive url updated successfully",
             );
-        } catch (error: any) {
+        } catch (error: unknown) {
             errorResponse(
                 res,
-                error.message || "Failed to update exam drive url",
+                getErrorMessage(error, "Failed to update exam drive url"),
             );
         }
     }
@@ -220,7 +239,7 @@ export class SettingsController {
             const isValid = response.status >= 200 && response.status < 400;
             
             successResponse(res, { isValid });
-        } catch (error: any) {
+        } catch (_error: unknown) {
             successResponse(res, { isValid: false });
         }
     }
@@ -229,8 +248,11 @@ export class SettingsController {
         try {
             const data = await settingsService.getNotice();
             successResponse(res, { notice: data || "" });
-        } catch (error: any) {
-            errorResponse(res, error.message || "Failed to get user notice");
+        } catch (error: unknown) {
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to get user notice"),
+            );
         }
     }
 
@@ -247,8 +269,11 @@ export class SettingsController {
                 { notice: updated },
                 "User notice updated successfully",
             );
-        } catch (error: any) {
-            errorResponse(res, error.message || "Failed to update user notice");
+        } catch (error: unknown) {
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to update user notice"),
+            );
         }
     }
 }

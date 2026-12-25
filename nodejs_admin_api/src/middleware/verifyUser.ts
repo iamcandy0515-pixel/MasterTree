@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import { supabase } from "../config/supabaseClient";
+import { logger } from "../utils/logger";
 
 export const verifyUser: RequestHandler = async (
     req: Request,
@@ -28,10 +29,10 @@ export const verifyUser: RequestHandler = async (
         }
 
         // Attach user to request object
-        (req as any).user = user;
+        (req as Request & { user?: typeof user }).user = user;
         next();
     } catch (err) {
-        console.error("[Auth] verifyUser unexpected error:", err);
+        logger.error("[Auth] verifyUser unexpected error", err);
         res.status(500).json({ error: "Authentication service error" });
     }
 };

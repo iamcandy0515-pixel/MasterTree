@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction, RequestHandler } from "express";
 import { supabase } from "../config/supabaseClient";
+import { logger } from "../utils/logger";
 
 export const verifyAdmin: RequestHandler = async (
     req: Request,
@@ -31,7 +32,7 @@ export const verifyAdmin: RequestHandler = async (
          * 단일 관리자 이메일 제한 (임시)
          * 추후에는 DB의 'admins' 테이블을 조회하여 권한 레벨을 체크하는 것이 좋습니다.
          */
-        console.log(
+        logger.info(
             `[Auth] Verifying user: ${user.email}, Required: ${process.env.ADMIN_EMAIL}`,
         );
 
@@ -40,7 +41,7 @@ export const verifyAdmin: RequestHandler = async (
          * In production, enable strict role checking or email validation.
          */
         if (user.email !== process.env.ADMIN_EMAIL) {
-            console.warn(
+            logger.warn(
                 `[Auth] Unauthorized access attempt by: ${user.email} (Expected: ${process.env.ADMIN_EMAIL})`,
             );
             res.status(403).json({ error: "Not authorized as Admin" });
@@ -48,10 +49,10 @@ export const verifyAdmin: RequestHandler = async (
         }
 
         // Attach user to request object (Standard Express practice)
-        (req as any).user = user;
+        (req as Request & { user?: typeof user }).user = user;
         next();
     } catch (err) {
-        console.error("[Auth] verifyAdmin unexpected error:", err);
+        logger.error("[Auth] verifyAdmin unexpected error", err);
         res.status(500).json({ error: "Authentication service error" });
     }
 };

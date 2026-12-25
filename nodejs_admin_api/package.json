@@ -9,7 +9,8 @@
     "dev:strict": "nodemon --exec ts-node src/index.ts",
     "build": "tsc",
     "clean": "npx rimraf dist",
-    "lint": "tsc --noEmit",
+    "lint:eslint": "eslint src tests",
+    "lint": "tsc --noEmit && npm run lint:eslint",
     "check-types": "tsc --noEmit",
     "seed:trees": "ts-node scripts/seed_trees_with_images.ts",
     "test": "node --test -r ts-node/register tests"
@@ -37,14 +38,17 @@
     "sharp": "^0.34.5"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@types/compression": "^1.8.1",
     "@types/cors": "^2.8.17",
     "@types/express": "^4.17.21",
     "@types/jsonwebtoken": "^9.0.8",
     "@types/multer": "1.4.11",
     "@types/node": "^22.13.1",
+    "eslint": "^10.17.0",
     "nodemon": "^3.1.9",
     "ts-node": "^10.9.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.77.0"
   }
 }
