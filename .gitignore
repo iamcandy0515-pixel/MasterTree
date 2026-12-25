@@ -18,6 +18,7 @@ build/
 bin/
 out/
 *.out
+nodejs_admin_api/public/
 
 # --- Flutter/Dart (Local Cache) ---
 .dart_tool/
