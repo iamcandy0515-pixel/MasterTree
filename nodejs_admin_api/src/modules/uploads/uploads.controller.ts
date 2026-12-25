@@ -120,7 +120,9 @@ export class UploadController {
                     }
                 });
                 imageBuffer = Buffer.from(response.data);
-                sourceContentType = response.headers["content-type"] || "image/jpeg";
+                sourceContentType = String(
+                    response.headers["content-type"] || "image/jpeg",
+                );
             }
 
             // [3] 공통 헤더 설정 (WebP 기반 강력한 캐싱)

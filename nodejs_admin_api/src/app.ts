@@ -1,7 +1,10 @@
 import express from "express";
 import cors from "cors";
 import compression from "compression";
+import helmet from "helmet";
 import path from "path";
+import { apiRateLimiter, aiRateLimiter } from "./middleware/rateLimiters";
+import { globalErrorHandler } from "./middleware/errorHandler";
 
 import treeRoutes from "./modules/trees/trees.routes";
 import treeRegistrationRoutes from "./modules/tree-registration/tree-registration.routes";
@@ -17,6 +20,13 @@ import externalRoutes from "./modules/external/external.routes";
 import systemRoutes from "./modules/system/system.routes";
 
 const app = express();
+app.set("trust proxy", 1);
+app.use(
+    helmet({
+        contentSecurityPolicy: false,
+        crossOriginEmbedderPolicy: false,
+    }),
+);
 
 const allowedOrigins = [
     "http://localhost:5050",
@@ -75,10 +85,11 @@ app.use((req, res, next) => {
 });
 
 /** Feature Routes */
+app.use("/api", apiRateLimiter);
 app.use("/api/trees", treeRoutes);
 app.use("/api/tree-registration", treeRegistrationRoutes);
 app.use("/api/uploads", uploadRoutes);
-app.use("/api/ai", aiRoutes);
+app.use("/api/ai", aiRateLimiter, aiRoutes);
 app.use("/api/users", userRoutes); // Login & Auth
 app.use("/api/stats", statsRoutes); // Dashboard Stats
 app.use("/api/quiz", quizRoutes); // Quiz Management
@@ -109,37 +120,7 @@ app.get("*", (req, res) => {
 });
 
 /** Global Error Handler */
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-    if (res.headersSent) {
-        return next(err);
-    }
-
-    if (err?.message?.includes("CORS Policy Violation")) {
-        return res.status(403).json({
-            success: false,
-            message: "CORS Policy Violation: Origin not allowed",
-        });
-    }
-
-    if (err?.code === "LIMIT_FILE_SIZE") {
-        return res.status(413).json({
-            success: false,
-            message: "업로드 가능한 최대 파일 크기를 초과했습니다.",
-        });
-    }
-
-    console.error(`[ERROR] ${req.method} ${req.url}:`, err);
-    const statusCode = typeof err?.status === "number" ? err.status : 500;
-    const message =
-        process.env.NODE_ENV === "production" && statusCode >= 500
-            ? "Internal Server Error"
-            : err?.message || "Internal Server Error";
-
-    return res.status(statusCode).json({
-        success: false,
-        message,
-    });
-});
+app.use(globalErrorHandler);
 
 export default app;
 

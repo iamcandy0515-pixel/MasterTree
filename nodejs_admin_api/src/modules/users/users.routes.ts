@@ -2,13 +2,14 @@ import { Router } from "express";
 import { AuthController } from "./controllers/auth.controller";
 import { UserManagementController } from "./controllers/user-management.controller";
 import { verifyAdmin } from "../../middleware/verifyAdmin";
+import { authRateLimiter } from "../../middleware/rateLimiters";
 
 const router = Router();
 
 /**
  * Public Authentication Routes
  */
-router.post("/login", AuthController.login);
+router.post("/login", authRateLimiter, AuthController.login);
 
 /**
  * Protected Personal Profile Routes
