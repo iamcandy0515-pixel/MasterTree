@@ -26,14 +26,39 @@
 - **AI Engine**: `Google Gemini 1.5 Pro` (`@google/generative-ai` 사용)
 - **Package Manager**: `npm` (Turborepo 사용)
 
-### 1.3 Frontend System (Mobile Applications)
+### 1.3 Frontend System (Mobile & Web Applications)
 
-- **Framework**: `Flutter` (Channel: Stable)
-- **Language**: `Dart` (SDK 제약: `^3.10.7`)
+- **Framework**: `Flutter 3.50.4` (Channel: Stable, 설치 경로: `D:\flutter_sdk_latest`)
+- **Language**: `Dart 3.14.4` (SDK 제약: `>=3.0.0 <4.0.0`)
+- **Android Build Toolchain**:
+    - **JDK (Java)**: `OpenJDK 17 (LTS)` (`17.0.17`)
+    - **Gradle**: `8.10.2` (`gradle-wrapper.properties`)
+    - **Android Gradle Plugin (AGP)**: `8.7.3` (`settings.gradle` 선언형 `plugins {}`)
+    - **Kotlin Gradle Plugin**: `2.1.0` (`settings.gradle`)
+- **Verified Core Flutter Packages**:
+    - `supabase_flutter`: `^2.8.0`
+    - `http`: `^1.2.2`
+    - `provider`: `^6.1.2`
+    - `shared_preferences`: `^2.3.3`
+    - `google_fonts`: `^6.2.1`
+    - `cached_network_image`: `^3.4.1`
+    - `flutter_dotenv`: `^5.2.1`
+    - `intl`: `^0.19.0`
+    - `fl_chart`: `^0.70.0` (User App)
+    - `flutter_lints`: `^5.0.0`
 - **Apps**:
     - `flutter_admin_app`: 내부 관리용 도구
     - `flutter_user_app`: 일반 사용자용 앱
-- **State Management**: _미정 (Riverpod 권장 - Clean Code 규칙 준수)_
+- **State Management**: `Provider` (기존 아키텍처 유지, 신규 모듈은 Clean Code 규칙 준수)
+
+### 1.4 Pre-Work Version Gate (작업 착수 전 필수 모듈 버전 확인)
+
+> **MANDATORY**: 모든 기능 개발, 패키지 추가·수정, 빌드 작업 시작 전 반드시 아래 버전을 먼저 확인하고 불일치 시 작업을 중단·보고한다.
+
+1. `flutter --version` → **Flutter `3.50.4` / Dart `3.14.4`** 일치 여부 확인
+2. `java -version` → **OpenJDK `17`** 일치 여부 확인
+3. `pubspec.yaml` (`sdk: ">=3.0.0 <4.0.0"`) 및 `android/gradle/wrapper/gradle-wrapper.properties` (`gradle-8.10.2`) · `android/settings.gradle` (AGP `8.7.3`, Kotlin `2.1.0`) 기준 버전 확인
+4. `nodejs_admin_api/package.json`의 Node.js 런타임 및 핵심 의존성 버전 확인 후 작업 진행
 
 ---
 
@@ -69,8 +94,8 @@
 
 ### 2.3 Frontend Rules (Flutter)
 
-1.  **Dart Version**: 엄격하게 `>=3.10.7 <4.0.0` 범위를 유지하세요.
-2.  **Linting**: `flutter_lints` v6.0.0 필수 적용. 경고(Warning) 0개 정책.
+1.  **Dart Version**: 엄격하게 `>=3.0.0 <4.0.0` 범위를 유지하세요 (기준 SDK: Flutter `3.50.4` / Dart `3.14.4`).
+2.  **Linting**: `flutter_lints` `^5.0.0` 적용 및 `flutter analyze` 에러 0개 유지.
 3.  **Supabase Client**: Auth/Data 처리를 위해 싱글톤(Singleton) 패턴을 사용하세요.
 4.  **Design System**:
     - **색상 하드코딩 금지**: 반드시 `STYLE_GUIDE.md`의 명명된 상수(Named Constants)를 사용하세요.

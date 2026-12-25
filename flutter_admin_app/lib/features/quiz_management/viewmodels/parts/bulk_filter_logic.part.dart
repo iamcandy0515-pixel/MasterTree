@@ -66,7 +66,7 @@ extension BulkFilterLogic on BulkSimilarManagementViewModel {
       final supabase = Supabase.instance.client;
       final dynamic response = await supabase
           .from('quiz_questions')
-          .select<PostgrestList>('*, quiz_exams!inner(year, round), quiz_categories!inner(name)')
+          .select('*, quiz_exams!inner(year, round), quiz_categories!inner(name)')
           .eq('quiz_exams.year', int.parse(_selectedYear!))
           .eq('quiz_exams.round', int.parse(_selectedRound!))
           .like('quiz_categories.name', '%$_selectedSubject%')

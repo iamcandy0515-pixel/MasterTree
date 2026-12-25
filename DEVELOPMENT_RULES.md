@@ -13,6 +13,9 @@
 - **0-4. [소스 정합성 및 유실 방지]**
     - 작업 완료 후 GitHub의 백업본과 현재 수정한 소스의 차이(diff)를 분석한다.
     - 수정 대상 외의 코드가 의도치 않게 삭제되거나 불필요한 코드가 추가되지 않았는지 정합성을 최종 체크한다.
+- **0-5. [필수 모듈 버전 확인 단계 (Pre-Work Version Gate)]**
+    - 모든 작업(패키지 설치·코드 수정·빌드) 시작 전 **반드시** [TECH_STACK.md](TECH_STACK.md)에 정의된 기준 버전(`Flutter 3.50.4`, `Dart 3.14.4`, `Gradle 8.10.2`, `AGP 8.7.3`, `Kotlin 2.1.0`, `JDK 17`, `Node.js 18+`)과 `pubspec.yaml` / `package.json`의 모듈 버전을 먼저 확인한다.
+    - 기준 버전과 불일치하거나 메이저 버전 변경이 필요한 경우, 임의 변경하지 말고 즉시 개발자에게 보고하고 승인을 받은 뒤 진행한다.
 
 ## 1. 코드 구조 및 모듈화 (Source Splitting)
 
@@ -34,17 +37,18 @@
 - **3-1. [Clean Code 준수]** `@[skills/clean-code]` 규칙을 따르며, 과도한 엔지니어링을 피하고 직관적인 코드를 작성한다.
 - **3-2. [린트 및 보안 체크]** 모든 작업 종료 전 `flutter analyze`와 보안 스캔 스크립트를 실행하여 'Critical' 블로커를 해결한다.
 
-## 4. 빌드 및 인프라 설정 (Build & Infrastructure - Flutter 3.7.12)
+## 4. 빌드 및 인프라 설정 (Build & Infrastructure - Flutter 3.50.4 / Dart 3.14.4)
 
-- **4-1. [안드로이드 빌드 환경 고정 (Flutter 3.7.12 대응)]** 빌드 안정성과 구버전 플러그인 호환성을 위해 아래 버전을 고수하며 **절대 임의 변경하지 않는다.**
-    - **Flutter**: `3.7.12` / **Dart**: `2.19.6`
-    - **Java**: `11` (LTS)
-    - **Gradle**: `7.5` (gradle-wrapper.properties)
-    - **Android Gradle Plugin (AGP)**: `7.2.0` (build.gradle)
-    - **Kotlin**: `1.7.10` (build.gradle)
-- **4-2. [버전 상향 금지 및 에러 메시지]** 위 버전을 초과하여 업데이트를 시도할 경우, 빌드 시나 에디터 상에서 명확한 에러 메시지를 발생시켜 작업을 중단시켜야 한다.
-- **4-3. [의존성 충돌 해결 (Resolution Strategy)]** 특정 라이브러리가 상위 AGP 버전을 요구하여 빌드가 실패할 경우, 무리한 AGP 업그레이드 대신 `app/build.gradle`의 `configurations.all { ... }` 블록을 통해 안정적인 하위 호환 버전을 강제(force)하여 빌드 정합성을 유지한다. (예: `androidx.core:core:1.10.1`, `androidx.activity:activity:1.7.2` 등)
-- **4-4. [웹 관련 코드 격리 (Web Independence)]** `dart:html` 또는 `dart:ui_web`을 직접 사용하지 않는다. 반드시 `WebUtils` 추상화 레이어를 사용하여 모바일 빌드 시 발생하는 컴파일 에러를 원천 차단한다.
+- **4-1. [표준 빌드 환경 고정 (Flutter 3.50.4 대응)]** 빌드 안정성과 플러그인 호환성을 위해 아래 기준 버전을 유지하며 **사전 승인 없이 임의 변경하지 않는다.**
+    - **Flutter**: `3.50.4` (Stable, `D:\flutter_sdk_latest`) / **Dart**: `3.14.4` (`>=3.0.0 <4.0.0`)
+    - **Java (JDK)**: `OpenJDK 17` (LTS, `17.0.17`)
+    - **Gradle**: `8.10.2` (`android/gradle/wrapper/gradle-wrapper.properties`)
+    - **Android Gradle Plugin (AGP)**: `8.7.3` (`android/settings.gradle`)
+    - **Kotlin Gradle Plugin**: `2.1.0` (`android/settings.gradle`)
+    - **Flutter Gradle Plugin**: `dev.flutter.flutter-plugin-loader` `1.0.0` (선언형 `plugins {}` 방식)
+- **4-2. [버전 확인 및 임의 변경 금지]** 작업 전 `0-5` 단계에 따라 모듈·툴체인 버전을 반드시 확인하며, 기준 버전 변경이 필요할 경우 `TECH_STACK.md`와 본 문서를 함께 갱신한다.
+- **4-3. [의존성 관리]** `supabase_flutter ^2.8.0`, `http ^1.2.2`, `fl_chart ^0.70.0`, `flutter_lints ^5.0.0` 등 `TECH_STACK.md`의 검증된 버전 범위를 준수하며, 구버전 `configurations.all { force ... }` 임시 우회 블록을 임의로 재도입하지 않는다.
+- **4-4. [웹 관련 코드 격리 (Web Independence)]** `dart:html` 또는 `dart:ui_web`을 일반 위젯에서 직접 사용하지 않는다. 반드시 `WebUtils` 추상화 레이어(`web_utils_web.dart` / `web_utils_stub.dart`)를 사용하여 모바일 빌드 시 발생하는 컴파일 에러를 원천 차단한다.
 
 ## 5. 도구 오류 대응 및 우회 전략 (Tool Issue & Bypass Strategy)
 

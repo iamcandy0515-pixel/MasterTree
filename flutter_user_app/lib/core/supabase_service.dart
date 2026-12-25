@@ -152,7 +152,7 @@ class SupabaseService {
   static Future<List<Map<String, dynamic>>> fetchActiveTrees() async {
     final List<dynamic> response = await client
         .from('trees')
-        .select<PostgrestList>('*')
+        .select('*')
         .eq('is_active', true)
         .order('order_index', ascending: true);
 
@@ -166,7 +166,7 @@ class SupabaseService {
 
     final Map<String, dynamic>? data = await client
         .from('users')
-        .select<PostgrestMap?>('status, last_session_id')
+        .select('status, last_session_id')
         .eq('auth_id', user.id)
         .maybeSingle();
 

@@ -1,6 +1,6 @@
 // ignore: avoid_web_libraries_in_flutter
 import 'dart:html' as html;
-import 'dart:ui' as ui;
+import 'dart:ui_web' as ui_web;
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -21,8 +21,7 @@ class WebUtilsPlatform {
     String viewId,
     dynamic Function(int) factory,
   ) {
-    // ignore: undefined_prefixed_name
-    ui.platformViewRegistry.registerViewFactory(viewId, factory as dynamic);
+    ui_web.platformViewRegistry.registerViewFactory(viewId, factory as dynamic);
   }
 
   static Object createDropZoneElement({

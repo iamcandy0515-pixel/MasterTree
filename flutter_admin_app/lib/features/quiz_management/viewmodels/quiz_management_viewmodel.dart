@@ -98,7 +98,7 @@ class QuizManagementViewModel extends ChangeNotifier {
     try {
       final supabase = Supabase.instance.client;
 
-      var baseQuery = supabase.from('quiz_questions').select<PostgrestList>('''
+      var baseQuery = supabase.from('quiz_questions').select('''
         *,
         quiz_exams!inner(year, round, title),
         quiz_categories!inner(name)
@@ -119,7 +119,7 @@ class QuizManagementViewModel extends ChangeNotifier {
       // Count calculation
       final dynamic allIds = await supabase
           .from('quiz_questions')
-          .select<PostgrestList>('id, quiz_exams!inner(year, round), quiz_categories!inner(name)')
+          .select('id, quiz_exams!inner(year, round), quiz_categories!inner(name)')
           .like('quiz_categories.name', '%$_selectedSubject%')
           .eq('quiz_exams.year', int.parse(_selectedYear!))
           .eq('quiz_exams.round', int.parse(_selectedSession!));

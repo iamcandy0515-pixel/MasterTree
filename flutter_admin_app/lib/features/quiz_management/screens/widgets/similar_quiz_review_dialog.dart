@@ -53,7 +53,7 @@ class _SimilarQuizReviewDialogState extends State<SimilarQuizReviewDialog> {
     try {
       final dynamic response = await Supabase.instance.client
           .from('quiz_questions')
-          .select<PostgrestList>(
+          .select(
             'id, question_number, quiz_exams(year, round, title), quiz_categories(name), content_blocks',
           )
           .filter('id', 'in', ids);

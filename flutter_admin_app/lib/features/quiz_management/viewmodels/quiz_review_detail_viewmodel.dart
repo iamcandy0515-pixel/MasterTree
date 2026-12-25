@@ -61,7 +61,7 @@ class QuizReviewDetailViewModel extends ChangeNotifier {
     try {
       final dynamic response = await Supabase.instance.client
           .from('quiz_questions')
-          .select<PostgrestList>('*, quiz_exams(year, round), quiz_categories(name)')
+          .select('*, quiz_exams(year, round), quiz_categories(name)')
           .eq('id', quizId)
           .single();
 
@@ -162,7 +162,7 @@ class QuizReviewDetailViewModel extends ChangeNotifier {
     try {
       final dynamic response = await Supabase.instance.client
           .from('quiz_questions')
-          .select<PostgrestList>('id, question_number, quiz_exams(year, round, title), quiz_categories(name), content_blocks')
+          .select('id, question_number, quiz_exams(year, round, title), quiz_categories(name), content_blocks')
           .filter('id', 'in', selectedRelatedIds);
       
       relatedQuizzesMetadata = List<Map<String, dynamic>>.from(response as List);

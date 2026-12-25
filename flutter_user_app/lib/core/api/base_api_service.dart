@@ -30,7 +30,7 @@ class BaseApiService {
       if (user != null) {
         final Map<String, dynamic>? data = await Supabase.instance.client
             .from('users')
-            .select<PostgrestMap?>('last_session_id')
+            .select('last_session_id')
             .eq('auth_id', user.id)
             .maybeSingle();
 

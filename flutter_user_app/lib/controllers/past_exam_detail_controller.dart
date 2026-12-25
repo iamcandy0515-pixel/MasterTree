@@ -59,7 +59,7 @@ class PastExamDetailController {
       final SupabaseClient supabase = Supabase.instance.client;
       final Map<String, dynamic> response = await supabase
           .from('quiz_questions')
-          .select<PostgrestMap>('*, quiz_exams(year, round), quiz_categories(id, name)')
+          .select('*, quiz_exams(year, round), quiz_categories(id, name)')
           .eq('id', quizId)
           .single();
 
@@ -120,7 +120,7 @@ class PastExamDetailController {
       if (relatedIds.isNotEmpty) {
         final List<dynamic> similarResponse = await supabase
             .from('quiz_questions')
-            .select<PostgrestList>('*, quiz_exams(year, round, title), quiz_categories(name)')
+            .select('*, quiz_exams(year, round, title), quiz_categories(name)')
             .filter('id', 'in', relatedIds)
             .limit(10);
         

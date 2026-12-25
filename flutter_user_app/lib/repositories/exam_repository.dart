@@ -11,8 +11,8 @@ class ExamRepository {
     required int to,
   }) async {
     try {
-      // Data Query 
-      PostgrestFilterBuilder<PostgrestList> baseQuery = _supabase.from('quiz_questions').select<PostgrestList>('''
+      // Data Query
+      var baseQuery = _supabase.from('quiz_questions').select('''
         *,
         quiz_exams!inner(year, round, title),
         quiz_categories!inner(name)
@@ -32,8 +32,8 @@ class ExamRepository {
           .order('question_number', ascending: true)
           .range(from, to);
 
-      // Count Query 
-      PostgrestFilterBuilder<PostgrestList> countQuery = _supabase.from('quiz_questions').select<PostgrestList>(
+      // Count Query
+      var countQuery = _supabase.from('quiz_questions').select(
         'id, quiz_exams!inner(year, round), quiz_categories!inner(name)',
       );
       
