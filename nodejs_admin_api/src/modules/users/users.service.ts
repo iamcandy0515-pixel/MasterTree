@@ -225,9 +225,9 @@ export class UsersService {
         }
 
         return {
+            ...data,
             id: data.auth_id || data.id,
             dbId: data.id,
-            ...data,
             expiredAt: data.expired_at,
             expired_at: data.expired_at
         };

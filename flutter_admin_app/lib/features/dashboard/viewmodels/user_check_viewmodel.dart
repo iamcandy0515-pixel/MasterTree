@@ -67,7 +67,7 @@ class UserCheckViewModel extends ChangeNotifier {
       // Update local state immediately for better UX
       final allIndex = _allUsers.indexWhere((u) => u['id'] == userId);
       if (allIndex != -1 && updatedUser.isNotEmpty) {
-        final Map<String, dynamic> mappedUser = {
+        final Map<String, dynamic> mappedUser = <String, dynamic>{
           ..._allUsers[allIndex],
           ...updatedUser,
           'lastLogin': _formatDate((updatedUser['lastLogin'] ?? updatedUser['last_login'] ?? updatedUser['createdAt'] ?? updatedUser['created_at'])?.toString()),

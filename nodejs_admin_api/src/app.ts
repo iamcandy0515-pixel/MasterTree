@@ -40,8 +40,19 @@ app.use(cors({
         // [1] 만약 Origin이 명시되지 않은 경우(예: 서버 대 서버 통신) 허용
         if (!origin) return callback(null, true);
 
-        // [2] 화이트리스트에 포함되어 있거나, 개발 중인 로컬호스트인 경우 허용
-        const isAllowed = allowedOrigins.includes(origin) || origin.includes('localhost') || origin.includes('127.0.0.1');
+        // [2] 화이트리스트에 포함되어 있거나, 개발 환경의 정확한 로컬호스트인 경우 허용
+        let isLocalhostDev = false;
+        if (process.env.NODE_ENV !== "production") {
+            try {
+                const parsed = new URL(origin);
+                isLocalhostDev =
+                    parsed.hostname === "localhost" ||
+                    parsed.hostname === "127.0.0.1";
+            } catch {
+                isLocalhostDev = false;
+            }
+        }
+        const isAllowed = allowedOrigins.includes(origin) || isLocalhostDev;
 
         if (isAllowed) {
             callback(null, true);
@@ -55,7 +66,7 @@ app.use(cors({
     allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With", "Accept"]
 }));
 app.use(compression() as any);
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 
 // Debug logging middleware
 app.use((req, res, next) => {
@@ -95,6 +106,39 @@ app.get("*", (req, res) => {
         return res.status(404).json({ success: false, message: "API endpoint not found" });
     }
     res.sendFile(path.join(publicPath, "user", "index.html"));
+});
+
+/** Global Error Handler */
+app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (res.headersSent) {
+        return next(err);
+    }
+
+    if (err?.message?.includes("CORS Policy Violation")) {
+        return res.status(403).json({
+            success: false,
+            message: "CORS Policy Violation: Origin not allowed",
+        });
+    }
+
+    if (err?.code === "LIMIT_FILE_SIZE") {
+        return res.status(413).json({
+            success: false,
+            message: "업로드 가능한 최대 파일 크기를 초과했습니다.",
+        });
+    }
+
+    console.error(`[ERROR] ${req.method} ${req.url}:`, err);
+    const statusCode = typeof err?.status === "number" ? err.status : 500;
+    const message =
+        process.env.NODE_ENV === "production" && statusCode >= 500
+            ? "Internal Server Error"
+            : err?.message || "Internal Server Error";
+
+    return res.status(statusCode).json({
+        success: false,
+        message,
+    });
 });
 
 export default app;

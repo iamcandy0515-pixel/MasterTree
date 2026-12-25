@@ -1,6 +1,7 @@
 import { Request, Response } from "express";
 import { settingsService } from "./settings.service";
 import { successResponse, errorResponse } from "../../utils/response";
+import { validateExternalHttpUrl } from "../../utils/urlValidator";
 import axios from "axios";
 
 export class SettingsController {
@@ -202,8 +203,17 @@ export class SettingsController {
     static async validateUrl(req: Request, res: Response) {
         try {
             const { url } = req.body;
-            if (!url) {
+            if (!url || typeof url !== "string") {
                 return errorResponse(res, "URL is required", 400);
+            }
+
+            const validation = validateExternalHttpUrl(url);
+            if (!validation.valid) {
+                return errorResponse(
+                    res,
+                    validation.reason || "허용되지 않는 URL입니다.",
+                    validation.statusCode || 400,
+                );
             }
 
             const response = await axios.head(url, { timeout: 5000 });

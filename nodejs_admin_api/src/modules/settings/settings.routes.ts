@@ -61,6 +61,7 @@ router.post(
 // 외부 URL 생존 검사 (CORS 회피형 백엔드 프록시 검증)
 router.post(
     "/validate-url",
+    verifyAdmin,
     SettingsController.validateUrl,
 );
 

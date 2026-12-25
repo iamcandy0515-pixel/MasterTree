@@ -15,38 +15,43 @@ export const verifyAdmin: RequestHandler = async (
 
     const token = authHeader.replace("Bearer ", "");
 
-    /** Supabase JWT 검증 */
-    const {
-        data: { user },
-        error,
-    } = await supabase.auth.getUser(token);
+    try {
+        /** Supabase JWT 검증 */
+        const {
+            data: { user },
+            error,
+        } = await supabase.auth.getUser(token);
 
-    if (error || !user) {
-        res.status(403).json({ error: "Invalid or expired token" });
-        return;
-    }
+        if (error || !user) {
+            res.status(403).json({ error: "Invalid or expired token" });
+            return;
+        }
 
-    /**
-     * 단일 관리자 이메일 제한 (임시)
-     * 추후에는 DB의 'admins' 테이블을 조회하여 권한 레벨을 체크하는 것이 좋습니다.
-     */
-    console.log(
-        `[Auth] Verifying user: ${user.email}, Required: ${process.env.ADMIN_EMAIL}`,
-    );
-
-    /**
-     * Development Mode: Allow any authenticated user.
-     * In production, enable strict role checking or email validation.
-     */
-    if (user.email !== process.env.ADMIN_EMAIL) {
-        console.warn(
-            `[Auth] Unauthorized access attempt by: ${user.email} (Expected: ${process.env.ADMIN_EMAIL})`,
+        /**
+         * 단일 관리자 이메일 제한 (임시)
+         * 추후에는 DB의 'admins' 테이블을 조회하여 권한 레벨을 체크하는 것이 좋습니다.
+         */
+        console.log(
+            `[Auth] Verifying user: ${user.email}, Required: ${process.env.ADMIN_EMAIL}`,
         );
-        res.status(403).json({ error: "Not authorized as Admin" });
-        return;
-    }
 
-    // Attach user to request object (Standard Express practice)
-    (req as any).user = user;
-    next();
+        /**
+         * Development Mode: Allow any authenticated user.
+         * In production, enable strict role checking or email validation.
+         */
+        if (user.email !== process.env.ADMIN_EMAIL) {
+            console.warn(
+                `[Auth] Unauthorized access attempt by: ${user.email} (Expected: ${process.env.ADMIN_EMAIL})`,
+            );
+            res.status(403).json({ error: "Not authorized as Admin" });
+            return;
+        }
+
+        // Attach user to request object (Standard Express practice)
+        (req as any).user = user;
+        next();
+    } catch (err) {
+        console.error("[Auth] verifyAdmin unexpected error:", err);
+        res.status(500).json({ error: "Authentication service error" });
+    }
 };

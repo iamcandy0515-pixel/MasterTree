@@ -1,8 +1,11 @@
 import { Router } from "express";
+import { verifyAdmin } from "../../middleware/verifyAdmin";
 import { GoogleDriveController } from "./controllers/google_drive.controller";
 import { ImageManagementController } from "./controllers/image_management.controller";
 
 const router = Router();
+
+router.use(verifyAdmin);
 
 // Google Drive file search and link management
 router.post("/google-images", GoogleDriveController.searchGoogleImage as unknown as any);

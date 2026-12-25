@@ -15,18 +15,23 @@ export const verifyUser: RequestHandler = async (
 
     const token = authHeader.replace("Bearer ", "");
 
-    /** Supabase JWT Validation */
-    const {
-        data: { user },
-        error,
-    } = await supabase.auth.getUser(token);
+    try {
+        /** Supabase JWT Validation */
+        const {
+            data: { user },
+            error,
+        } = await supabase.auth.getUser(token);
 
-    if (error || !user) {
-        res.status(401).json({ error: "Invalid or expired token" });
-        return;
+        if (error || !user) {
+            res.status(401).json({ error: "Invalid or expired token" });
+            return;
+        }
+
+        // Attach user to request object
+        (req as any).user = user;
+        next();
+    } catch (err) {
+        console.error("[Auth] verifyUser unexpected error:", err);
+        res.status(500).json({ error: "Authentication service error" });
     }
-
-    // Attach user to request object
-    (req as any).user = user;
-    next();
 };

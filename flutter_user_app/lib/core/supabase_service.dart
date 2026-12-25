@@ -7,6 +7,15 @@ class SupabaseService {
 
   static const String systemFixedPassword = 'admin1234';
 
+  /// JWT 서명부(끝 32자)를 추출해 세션 고유 식별자로 사용
+  /// (앞 20자는 고정 JWT 헤더이므로 세션 구분 불가)
+  static String extractSessionId(String accessToken) {
+    if (accessToken.isEmpty) return 'no_token';
+    return accessToken.length > 32
+        ? accessToken.substring(accessToken.length - 32)
+        : accessToken;
+  }
+
   /// Performs email login (Permanent Account)
   static Future<AuthResponse> signInPermanent({
     required String phone,
@@ -47,10 +56,7 @@ class SupabaseService {
     // 3. Register/Update Session in DB
     if (response.user != null) {
       final String accessToken = response.session?.accessToken ?? "";
-      // 안전한 Substring 처리
-      final String shortSessionId = accessToken.length > 20 
-          ? accessToken.substring(0, 20) 
-          : (accessToken.isNotEmpty ? accessToken : "no_token");
+      final String shortSessionId = extractSessionId(accessToken);
 
       await client.from('users').update(<String, dynamic>{
         'last_device_id': deviceId,
@@ -152,8 +158,7 @@ class SupabaseService {
           .maybeSingle();
 
       if (phoneCheck != null) {
-        final String existingName = phoneCheck['name']?.toString() ?? '알 수 없음';
-        throw '이미 해당 번호로 등록된 사용자가 있습니다. (등록된 이름: $existingName)';
+        throw '이미 해당 번호로 등록된 사용자가 있습니다. 이름과 번호를 다시 확인해 주세요.';
       }
     }
     return response;
@@ -177,11 +182,10 @@ class SupabaseService {
     
     if (data == null) return 'pending';
 
-    // Session Conflict Check: If current session token start doesn't match last_session_id in DB
+    // Session Conflict Check: Compare unique JWT signature suffix with last_session_id in DB
     final session = client.auth.currentSession;
     if (session != null) {
-      final String currentToken = session.accessToken;
-      final String shortId = currentToken.length > 20 ? currentToken.substring(0, 20) : "short_session";
+      final String shortId = extractSessionId(session.accessToken);
       final String? dbSessionId = data['last_session_id']?.toString();
       
       if (dbSessionId != null && dbSessionId != shortId) {

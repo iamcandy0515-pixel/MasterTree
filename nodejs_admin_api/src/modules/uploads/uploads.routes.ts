@@ -7,7 +7,10 @@ import { UploadController } from "./uploads.controller";
 const router = express.Router();
 
 /** 메모리 업로드 방식 */
-const upload = multer({ storage: multer.memoryStorage() });
+const upload = multer({
+    storage: multer.memoryStorage(),
+    limits: { fileSize: 20 * 1024 * 1024 }, // 20MB max per image
+});
 
 /**
  * POST /api/uploads/image

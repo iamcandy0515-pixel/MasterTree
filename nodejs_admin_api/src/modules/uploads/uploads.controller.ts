@@ -2,6 +2,7 @@ import { Request, Response } from "express";
 import axios from "axios";
 import { UploadService } from "./uploads.service";
 import { successResponse, errorResponse } from "../../utils/response";
+import { validateExternalHttpUrl } from "../../utils/urlValidator";
 import { settingsService } from "../settings/settings.service";
 import { extractDriveFolderId } from "../../utils/drive-helper";
 import { googleDriveFileService } from "../external/google_drive_file.service";
@@ -55,14 +56,34 @@ export class UploadController {
      */
     static async proxyImage(req: Request, res: Response): Promise<void> {
         const url = req.query.url as string;
-        const width = req.query.w ? parseInt(req.query.w as string) : null;
-        const height = req.query.h ? parseInt(req.query.h as string) : null;
+        const rawWidth = req.query.w ? parseInt(req.query.w as string, 10) : null;
+        const rawHeight = req.query.h ? parseInt(req.query.h as string, 10) : null;
+        const MAX_DIMENSION = 2000;
 
         try {
             if (!url) {
                 errorResponse(res, "URL이 필요합니다.", 400);
                 return;
             }
+
+            const validation = validateExternalHttpUrl(url);
+            if (!validation.valid) {
+                errorResponse(
+                    res,
+                    validation.reason || "허용되지 않는 URL입니다.",
+                    validation.statusCode || 400,
+                );
+                return;
+            }
+
+            const width =
+                rawWidth !== null && !Number.isNaN(rawWidth) && rawWidth > 0
+                    ? Math.min(rawWidth, MAX_DIMENSION)
+                    : null;
+            const height =
+                rawHeight !== null && !Number.isNaN(rawHeight) && rawHeight > 0
+                    ? Math.min(rawHeight, MAX_DIMENSION)
+                    : null;
 
             let imageBuffer;
             let sourceContentType = "image/jpeg";

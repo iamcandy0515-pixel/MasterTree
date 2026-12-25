@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_user_app/core/supabase_service.dart';
 
 class BaseApiService {
   static DateTime? _lastSessionCheck;
@@ -34,8 +35,7 @@ class BaseApiService {
             .maybeSingle();
 
         if (data != null) {
-          final String token = session.accessToken;
-          final String shortId = token.length > 20 ? token.substring(0, 20) : token;
+          final String shortId = SupabaseService.extractSessionId(session.accessToken);
           final String? dbId = data['last_session_id']?.toString();
           
           if (dbId != null && dbId != shortId) {

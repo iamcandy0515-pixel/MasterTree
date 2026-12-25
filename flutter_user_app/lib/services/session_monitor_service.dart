@@ -20,9 +20,7 @@ class SessionMonitorService {
     stopMonitoring();
 
     // 2. Setup state
-    _currentSessionId = currentSessionId.length > 20 
-        ? currentSessionId.substring(0, 20) 
-        : currentSessionId;
+    _currentSessionId = SupabaseService.extractSessionId(currentSessionId);
     _onLogoutRequired = onLogoutRequired;
 
     debugPrint('--- SESSION_MONITOR: Initializing for $authId');

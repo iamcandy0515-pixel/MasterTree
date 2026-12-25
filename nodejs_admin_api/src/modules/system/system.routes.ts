@@ -18,7 +18,7 @@ router.post(
     verifyAdmin,
     SystemController.restartUser as unknown as any,
 );
-router.get("/logs", SystemController.getLogs as unknown as any);
+router.get("/logs", verifyAdmin, SystemController.getLogs as unknown as any);
 router.delete(
     "/logs",
     verifyAdmin,
