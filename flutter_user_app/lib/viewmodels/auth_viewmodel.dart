@@ -81,8 +81,7 @@ class AuthViewModel extends ChangeNotifier with AuthLogicHandler, AuthValidator,
       _isExistingUser = (user != null);
 
       if (!await ConfigService.isValidEntryCode(entryCode)) {
-        final currentCode = await ConfigService.fetchGlobalEntryCode();
-        throw "입장코드가 '$currentCode' 으로 변경되었습니다. 코드를 수정해 주세요.";
+        throw '입장코드가 일치하지 않습니다. 관리자에게 최신 입장코드를 확인해 주세요.';
       }
 
       final deviceInfo = await DeviceInfoService.getDeviceInfo();

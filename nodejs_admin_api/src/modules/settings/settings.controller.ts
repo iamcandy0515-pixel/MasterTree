@@ -26,6 +26,32 @@ export class SettingsController {
         }
     }
 
+    static async verifyEntryCode(req: Request, res: Response) {
+        try {
+            const { entryCode } = req.body;
+            if (!entryCode || typeof entryCode !== "string") {
+                return errorResponse(res, "Entry code is required", 400);
+            }
+
+            let serverCode = "1234";
+            try {
+                serverCode = (await settingsService.getEntryCode()) || "1234";
+            } catch (err: unknown) {
+                if (getErrorCode(err) !== "42P01") {
+                    throw err;
+                }
+            }
+
+            const isValid = entryCode.trim() === serverCode.trim();
+            successResponse(res, { isValid });
+        } catch (error: unknown) {
+            errorResponse(
+                res,
+                getErrorMessage(error, "Failed to verify entry code"),
+            );
+        }
+    }
+
     static async updateEntryCode(req: Request, res: Response) {
         try {
             const { entryCode } = req.body;

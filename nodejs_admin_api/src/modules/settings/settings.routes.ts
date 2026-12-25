@@ -1,11 +1,19 @@
 import { Router } from "express";
 import { SettingsController } from "./settings.controller";
 import { verifyAdmin } from "../../middleware/verifyAdmin";
+import { authRateLimiter } from "../../middleware/rateLimiters";
 
 const router = Router();
 
-// GET /api/settings/entry-code (Public for User App check)
-router.get("/entry-code", SettingsController.getEntryCode);
+// GET /api/settings/entry-code (Admin ONLY)
+router.get("/entry-code", verifyAdmin, SettingsController.getEntryCode);
+
+// POST /api/settings/verify-entry-code (Public for User App verification, rate-limited)
+router.post(
+    "/verify-entry-code",
+    authRateLimiter,
+    SettingsController.verifyEntryCode,
+);
 
 // POST /api/settings/entry-code
 router.post("/entry-code", verifyAdmin, SettingsController.updateEntryCode);
