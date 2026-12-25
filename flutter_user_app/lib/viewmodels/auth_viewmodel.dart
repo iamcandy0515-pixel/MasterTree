@@ -2,7 +2,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../core/supabase_service.dart';
 import '../core/device_info_service.dart';
-import '../core/config_service.dart';
 import '../services/session_monitor_service.dart';
 import 'auth_logic_handler.dart';
 import 'auth_validator.dart';
@@ -52,8 +51,7 @@ class AuthViewModel extends ChangeNotifier with AuthLogicHandler, AuthValidator,
     _isCheckingServer = true;
     notifyListeners();
     try {
-      final user = await checkExistingUser(name, phone);
-      _isExistingUser = (user != null);
+      _isExistingUser = await checkExistingUser(name, phone);
     } catch (e) {
       _isExistingUser = true;
     } finally {
@@ -76,36 +74,25 @@ class AuthViewModel extends ChangeNotifier with AuthLogicHandler, AuthValidator,
       final name = nameController.text.trim();
       final phone = phoneController.text.trim();
       final entryCode = entryCodeController.text.trim();
-
-      Map<String, dynamic>? user = await checkExistingUser(name, phone);
-      _isExistingUser = (user != null);
-
-      if (!await ConfigService.isValidEntryCode(entryCode)) {
-        throw '입장코드가 일치하지 않습니다. 관리자에게 최신 입장코드를 확인해 주세요.';
-      }
+      final email = emailController.text.trim();
 
       final deviceInfo = await DeviceInfoService.getDeviceInfo();
-      if (_isExistingUser == true) {
-        final String status = user?['status']?.toString() ?? '';
-        if (<String>['expired', 'denied', 'rejected'].contains(status)) throw 'status_denied';
-        if (status != 'approved') throw 'status_pending';
-        if (isLinkExpired(user)) throw 'status_expired';
-        _remainingDays = calculateRemainingDays(user);
+      final Map<String, dynamic> authResult = await authenticateUser(
+        name: name,
+        phone: phone,
+        email: email,
+        entryCode: entryCode,
+        deviceId: deviceInfo['uuid'],
+        deviceModel: deviceInfo['model'],
+        osVersion: deviceInfo['os'],
+        forceLogout: forceLogout,
+      );
 
-        await syncAuthAndUser(user!, name, phone, deviceId: deviceInfo['uuid'],
-          deviceModel: deviceInfo['model'], osVersion: deviceInfo['os'], forceLogout: forceLogout);
-      } else {
-        final authRes = await signUpOrSignIn(phone, name, emailController.text.trim(),
-          deviceId: deviceInfo['uuid'], deviceModel: deviceInfo['model'], osVersion: deviceInfo['os']);
-        
-        final checkAgain = await checkExistingUser(name, phone);
-        if (checkAgain == null) {
-          await SupabaseService.registerUser(name: name, phone: phone, 
-            email: emailController.text.trim(), entryCode: entryCode, authId: authRes.user!.id);
-          throw 'status_pending';
-        }
-      }
-      
+      _isExistingUser = authResult['isExistingUser'] == true;
+      final dynamic remainingRaw = authResult['remainingDays'];
+      _remainingDays =
+          remainingRaw is int ? remainingRaw : int.tryParse('$remainingRaw');
+
       await saveData(_isExistingUser);
       _setupSessionMonitor();
       onSuccess();
