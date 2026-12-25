@@ -12,7 +12,7 @@
     "lint": "tsc --noEmit",
     "check-types": "tsc --noEmit",
     "seed:trees": "ts-node scripts/seed_trees_with_images.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --test -r ts-node/register tests"
   },
   "keywords": [],
   "author": "",

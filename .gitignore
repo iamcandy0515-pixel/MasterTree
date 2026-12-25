@@ -10,7 +10,6 @@ dist/
 .turbo/
 .temp_ag_kit/
 antigravity-doc
-tests/
 others/
 scripts/
 
